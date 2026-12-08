@@ -37,10 +37,10 @@ User request
 ```
 
 - **Agents** (`agents/`): the real AI-DLC agent definitions, copied
-  byte-for-byte from `aidlc-source/dist/kiro/.kiro/agents/` (canonical
-  source `aidlc-source/core/agents/`). Devin registers each file as a
-  custom subagent profile (`aidlc-plugin:<name>`), so the actual AI-DLC
-  names and personas appear in the UI unmodified.
+  byte-for-byte from the canonical `aidlc-source/core/agents/`. Devin
+  registers each file as a custom subagent profile
+  (`aidlc-plugin:<name>`), so the actual AI-DLC names and personas appear
+  in the UI unmodified.
 - **Skills** (`skills/`): `aidlc` is the Devin conductor; `aidlc-conductor`
   aliases it; `agent-discovery`, `workflow-status`, `workflow-recovery`,
   `workflow-audit` are thin operational skills over canonical engine

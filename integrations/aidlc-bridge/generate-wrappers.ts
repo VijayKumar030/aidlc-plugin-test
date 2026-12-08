@@ -24,6 +24,7 @@ const SOURCE = join(ROOT, "aidlc-source");
 const DIST_KIRO = join(SOURCE, "dist", "kiro", ".kiro");
 const CORE_STAGES = join(SOURCE, "core", "aidlc-common", "stages");
 const DIST_SKILLS = join(DIST_KIRO, "skills");
+const CORE_AGENTS = join(SOURCE, "core", "agents");
 
 // ---------------------------------------------------------------------------
 // YAML frontmatter helpers (the fields we need are simple scalars / folded >)
@@ -56,9 +57,9 @@ function yamlQuote(s: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// agents/ holds the packaged AI-DLC agent definitions VERBATIM — the real
-// agent data Devin displays and runs, copied unchanged from the Kiro
-// projection (canonical source: aidlc-source/core/agents/).
+// agents/ holds the canonical AI-DLC agent definitions VERBATIM — the real
+// agent data Devin displays and runs, copied unchanged from
+// aidlc-source/core/agents/ (the harness-neutral source of truth).
 
 // ---------------------------------------------------------------------------
 // skills/ wrappers — one per packaged AI-DLC skill (stage, scope, utility)
@@ -200,18 +201,15 @@ const AUTHORED_SKILLS = new Set([
 
 function desiredFiles(): Map<string, string> {
   const files = new Map<string, string>();
-  const agentFiles = readdirSync(join(DIST_KIRO, "agents"))
+  const agentFiles = readdirSync(CORE_AGENTS)
     .filter((f) => /^aidlc-.*-agent\.md$/.test(f))
     .sort();
   if (agentFiles.length === 0) {
-    console.error(`no packaged agents found under ${DIST_KIRO}/agents`);
+    console.error(`no canonical agents found under ${CORE_AGENTS}`);
     process.exit(1);
   }
   for (const f of agentFiles) {
-    files.set(
-      `agents/${f}`,
-      readFileSync(join(DIST_KIRO, "agents", f), "utf-8"),
-    );
+    files.set(`agents/${f}`, readFileSync(join(CORE_AGENTS, f), "utf-8"));
   }
 
   const skillDirs = readdirSync(DIST_SKILLS, { withFileTypes: true })

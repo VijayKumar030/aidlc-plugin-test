@@ -10,8 +10,8 @@ This plugin is an **integration layer only**. It contains no AI-DLC
 methodology of its own:
 
 - `agents/` — the 14 real AI-DLC agent definitions, copied verbatim from the
-  packaged Kiro projection (`aidlc-source/dist/kiro/.kiro/agents/`; canonical
-  source `aidlc-source/core/agents/`). Nothing is modified or paraphrased.
+  canonical harness-neutral source `aidlc-source/core/agents/`. Nothing is
+  modified or paraphrased.
 - `skills/` — the Devin conductor (`aidlc`), operational skills
   (`agent-discovery`, `workflow-status`, `workflow-recovery`,
   `workflow-audit`), and one exposure wrapper per packaged AI-DLC skill
@@ -37,7 +37,7 @@ methodology of its own:
    verbatim copies of the packaged agent definitions; everything else
    exposes and routes to the canonical assets.
 3. **Copy discipline.** Files under `agents/` are byte-identical copies of
-   `aidlc-source/dist/kiro/.kiro/agents/` — never hand-edit them; regenerate
+   `aidlc-source/core/agents/` — never hand-edit them; regenerate
    with `integrations/aidlc-bridge/generate-wrappers.ts`. Generated files
    under `skills/` are exposure wrappers that name the canonical file and
    defer to it.
