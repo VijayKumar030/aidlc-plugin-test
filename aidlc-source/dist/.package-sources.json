@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "harnesses": {
+    "claude": "8ddb1f90ddc6ae238b97fe36819bac0a6c5489754a2580893057c679d2b16ce2",
+    "codex": "8ddb1f90ddc6ae238b97fe36819bac0a6c5489754a2580893057c679d2b16ce2",
+    "copilot": "8ddb1f90ddc6ae238b97fe36819bac0a6c5489754a2580893057c679d2b16ce2",
+    "cursor": "8ddb1f90ddc6ae238b97fe36819bac0a6c5489754a2580893057c679d2b16ce2",
+    "kiro": "8ddb1f90ddc6ae238b97fe36819bac0a6c5489754a2580893057c679d2b16ce2",
+    "kiro-ide": "8ddb1f90ddc6ae238b97fe36819bac0a6c5489754a2580893057c679d2b16ce2",
+    "opencode": "8ddb1f90ddc6ae238b97fe36819bac0a6c5489754a2580893057c679d2b16ce2"
+  }
+}

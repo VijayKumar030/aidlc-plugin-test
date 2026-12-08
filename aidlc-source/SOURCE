@@ -1,0 +1,8 @@
+source: https://github.com/VijayKumar030/aidlc-workflows.git
+commit: 766f4f7856096c73d94b598121300d8476ba1d63
+note: >
+  Vendored read-only into the aidlc-plugin Devin plugin. `core/` is the
+  harness-neutral source of truth. `dist/kiro/` is the generated Kiro
+  projection retained as the runnable engine reference (regenerate with
+  `bun scripts/package.ts kiro` from a full upstream checkout). All other
+  generated harness projections were removed to keep the plugin lean.

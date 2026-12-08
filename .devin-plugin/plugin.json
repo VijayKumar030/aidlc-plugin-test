@@ -1,0 +1,23 @@
+{
+  "name": "aidlc-plugin",
+  "displayName": "AI-DLC Workflow",
+  "version": "1.0.0",
+  "description": "AI-DLC (AI-Driven Development Life Cycle) for Devin: exposes every AI-DLC agent and workflow skill, routes /aidlc and /aidlc-plugin:aidlc to the canonical AI-DLC engine, and keeps VijayKumar030/aidlc-workflows as the single source of truth under aidlc-source/.",
+  "shortDescription": "Full AI-DLC agents, skills, and workflow engine for Devin",
+  "author": {
+    "name": "VijayKumar030"
+  },
+  "homepage": "https://github.com/VijayKumar030/aidlc-workflows",
+  "repository": "https://github.com/VijayKumar030/aidlc-workflows",
+  "license": "MIT-0",
+  "keywords": [
+    "aidlc",
+    "ai-dlc",
+    "workflow",
+    "sdlc",
+    "agents",
+    "skills",
+    "orchestration"
+  ],
+  "skills": "./skills"
+}

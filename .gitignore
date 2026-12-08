@@ -1,0 +1,14 @@
+# git
+.git/
+
+# AI-DLC runtime state that may appear if the bridge installs into this repo
+/aidlc/active-space
+/aidlc/spaces/*/intents/active-intent
+/aidlc/.aidlc-clone-id
+/aidlc/.aidlc-sessions/
+**/aidlc/spaces/*/intents/**/.aidlc-engine/
+**/aidlc/spaces/*/intents/*/runtime-graph.json
+
+# Tooling
+node_modules/
+*.log
