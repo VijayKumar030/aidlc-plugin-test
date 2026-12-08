@@ -7,9 +7,10 @@ skill, and the canonical AI-DLC workflow engine — with
 source of truth.
 
 This repository is an **integration layer**. It contains no AI-DLC
-methodology of its own: agents and skills are exposure wrappers that name
-and defer to the canonical assets, and workflow execution is delegated to
-the real `aidlc.ts engine`.
+methodology of its own: `agents/` holds verbatim copies of the packaged
+AI-DLC agent definitions, skills are exposure wrappers that name and defer
+to the canonical assets, and workflow execution is delegated to the real
+`aidlc.ts engine`.
 
 ## Layout
 
@@ -19,7 +20,7 @@ aidlc-plugin/
 ├── AGENTS.md                   # always-on plugin rules
 ├── rules/aidlc-routing.md      # intent → stage → agent routing rule
 ├── config/routing-map.yaml     # generated routing index (do not hand-edit)
-├── agents/                     # 14 AI-DLC agent exposure wrappers
+├── agents/                     # 14 AI-DLC agent definitions (verbatim copies)
 ├── skills/                     # conductor + operational + skill wrappers
 ├── aidlc-common/               # layout mirror → pointers to aidlc-source
 ├── initialization|ideation|inception|construction|operation/
@@ -34,7 +35,7 @@ aidlc-plugin/
 - `/aidlc` or `/aidlc-plugin:aidlc` — full workflow or a named stage through
   the conductor skill and the canonical engine.
 - `aidlc-architect-agent`, `aidlc-developer-agent`, … — direct single-agent
-  execution via the `agents/` wrappers (also selectable as subagent
+  execution via the `agents/` definitions (also selectable as subagent
   profiles `aidlc-plugin:<name>`).
 - Any other SDLC request — intent routing selects exactly one agent.
 - `agent-discovery`, `workflow-status`, `workflow-recovery`,

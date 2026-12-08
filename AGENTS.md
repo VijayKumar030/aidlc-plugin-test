@@ -9,9 +9,9 @@ personas, sensors, gates, state, audit, workflow graph, and engine tools.
 This plugin is an **integration layer only**. It contains no AI-DLC
 methodology of its own:
 
-- `agents/` — 14 exposure wrappers. Each names and loads the real packaged
-  persona under `aidlc-source/dist/kiro/.kiro/agents/` (generated from
-  `aidlc-source/core/agents/`). No copied implementations.
+- `agents/` — the 14 real AI-DLC agent definitions, copied verbatim from the
+  packaged Kiro projection (`aidlc-source/dist/kiro/.kiro/agents/`; canonical
+  source `aidlc-source/core/agents/`). Nothing is modified or paraphrased.
 - `skills/` — the Devin conductor (`aidlc`), operational skills
   (`agent-discovery`, `workflow-status`, `workflow-recovery`,
   `workflow-audit`), and one exposure wrapper per packaged AI-DLC skill
@@ -32,11 +32,14 @@ methodology of its own:
 1. **AI-DLC is authoritative.** Never modify anything under `aidlc-source/`.
    If a referenced AI-DLC file is missing, report its exact expected path
    rather than guessing its content.
-2. **No duplication.** Do not reproduce stage definitions, protocols,
-   personas, sensors, gates, or workflow logic in plugin files. Expose and
-   route to the canonical assets.
-3. **Wrapper discipline.** Files under `agents/` and generated files under
-   `skills/` are exposure wrappers only — they name the canonical file and
+2. **No re-implementation.** Do not reproduce stage definitions, protocols,
+   sensors, gates, or workflow logic in plugin files. `agents/` contains
+   verbatim copies of the packaged agent definitions; everything else
+   exposes and routes to the canonical assets.
+3. **Copy discipline.** Files under `agents/` are byte-identical copies of
+   `aidlc-source/dist/kiro/.kiro/agents/` — never hand-edit them; regenerate
+   with `integrations/aidlc-bridge/generate-wrappers.ts`. Generated files
+   under `skills/` are exposure wrappers that name the canonical file and
    defer to it.
 
 ## Routing
@@ -46,7 +49,7 @@ Evaluate in order; the first match wins:
 1. `/aidlc` or `/aidlc-plugin:aidlc` → the `aidlc` conductor skill runs the
    workflow (single stage, or the full lifecycle when no stage is given).
 2. An explicit `aidlc-<name>-agent` request → run ONLY that agent via its
-   `agents/` wrapper. No other agents, no full workflow.
+   `agents/` definition. No other agents, no full workflow.
 3. Any other SDLC request → intent routing via `rules/aidlc-routing.md` and
    `config/routing-map.yaml`: pick exactly one best-matching agent and run
    only it. Stage `lead_agent` metadata in

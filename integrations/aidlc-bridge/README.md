@@ -29,18 +29,18 @@ User request
    │                            (canonical AI-DLC engine, installed
    │                             in the target project)
    │
-   ├─ aidlc-<name>-agent ──► agents/<name>.md wrapper
-   │                        └─► canonical persona in aidlc-source/
+   ├─ aidlc-<name>-agent ──► agents/<name>.md (verbatim agent definition)
    │
    └─ other SDLC request ──► rules/aidlc-routing.md
                              config/routing-map.yaml
-                             └─► exactly one agents/<name>.md wrapper
+                             └─► exactly one agents/<name>.md definition
 ```
 
-- **Agents** (`agents/`): exposure wrappers only. Each names the canonical
-  packaged persona and the harness-neutral core persona, then defers to
-  them. Devin registers each file as a custom subagent profile
-  (`aidlc-plugin:<name>`), so the real AI-DLC names appear in the UI.
+- **Agents** (`agents/`): the real AI-DLC agent definitions, copied
+  byte-for-byte from `aidlc-source/dist/kiro/.kiro/agents/` (canonical
+  source `aidlc-source/core/agents/`). Devin registers each file as a
+  custom subagent profile (`aidlc-plugin:<name>`), so the actual AI-DLC
+  names and personas appear in the UI unmodified.
 - **Skills** (`skills/`): `aidlc` is the Devin conductor; `aidlc-conductor`
   aliases it; `agent-discovery`, `workflow-status`, `workflow-recovery`,
   `workflow-audit` are thin operational skills over canonical engine

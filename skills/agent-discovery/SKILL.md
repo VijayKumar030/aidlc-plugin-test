@@ -9,8 +9,8 @@ argument-hint: "[agent-name filter]"
 Report the AI-DLC agent registry exposed by this plugin. All data comes from
 canonical sources — do not invent agents.
 
-1. List `agents/aidlc-*-agent.md` in the plugin root; each wrapper names its
-   canonical persona under `aidlc-source/`.
+1. List `agents/aidlc-*-agent.md` in the plugin root; each file is a
+   verbatim packaged AI-DLC persona (canonical source under `aidlc-source/`).
 2. For each agent, extract `display_name`/`description` from its canonical
    persona and the stages where it is `lead_agent` by grepping
    `lead_agent:` under `aidlc-source/core/aidlc-common/stages/`.

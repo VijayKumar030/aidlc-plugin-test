@@ -13,9 +13,9 @@ allowed-tools:
 
 # AI-DLC Conductor (Devin)
 
-You are the conductor. You hold no AI-DLC methodology yourself: the agents in
-`agents/` (exposure wrappers) and the canonical assets under `aidlc-source/`
-do. Your job is to pick the stage, pick the agent, load the right files, run
+You are the conductor. You hold no AI-DLC methodology yourself: the agent
+definitions in `agents/` (verbatim copies of the packaged AI-DLC personas)
+and the canonical assets under `aidlc-source/` do. Your job is to pick the stage, pick the agent, load the right files, run
 the stage through the canonical engine, and stop at its gate.
 
 ## Paths
@@ -24,7 +24,7 @@ the stage through the canonical engine, and stop at its gate.
 
 | Reference | Location |
 | --- | --- |
-| Agent wrappers | `<plugin>/agents/aidlc-*-agent.md` |
+| Agent definitions | `<plugin>/agents/aidlc-*-agent.md` (verbatim packaged personas) |
 | Canonical agents | `<plugin>/aidlc-source/core/agents/` (packaged: `aidlc-source/dist/kiro/.kiro/agents/`) |
 | Stage files | `<plugin>/aidlc-source/core/aidlc-common/stages/<phase>/<slug>.md` |
 | Protocols + conductor persona | `<plugin>/aidlc-source/core/aidlc-common/protocols/`, `.../conductor.md` |

@@ -45,7 +45,7 @@ order; the first match wins.
 - **Ambiguous intent.** Pick the agent whose area covers the requested
   output (artifact), not the topic. If two still fit, ask the person once.
 - **No row matches.** Compare the request with the `description` frontmatter
-  of every `agents/*.md` wrapper and pick the best fit.
+  of every `agents/*.md` definition and pick the best fit.
 - **Never** start the full workflow for a single-agent request, and never run
   more than one lead agent per bounded request.
 - All agent names are the real AI-DLC names (`aidlc-*-agent`). Never use

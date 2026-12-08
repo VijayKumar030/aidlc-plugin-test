@@ -2,10 +2,10 @@
 // generate-wrappers.ts — regenerates the plugin's exposure wrappers from the
 // vendored AI-DLC source of truth under aidlc-source/.
 //
-// The wrappers under agents/ and skills/ contain NO copied AI-DLC
-// implementation. Each one names the canonical file it exposes; the canonical
-// file remains the single source of truth. Re-run this script after updating
-// aidlc-source/ (see integrations/aidlc-bridge/README.md).
+// agents/ holds verbatim copies of the packaged AI-DLC agent definitions;
+// skills/ holds thin exposure wrappers that name the canonical SKILL.md they
+// expose. Re-run this script after updating aidlc-source/ (see
+// integrations/aidlc-bridge/README.md).
 //
 // Usage: bun integrations/aidlc-bridge/generate-wrappers.ts [--check]
 
@@ -56,56 +56,9 @@ function yamlQuote(s: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// agents/ wrappers — one per canonical AI-DLC persona
-// ---------------------------------------------------------------------------
-
-function agentWrapper(agentFile: string): string {
-  const name = agentFile.replace(/\.md$/, "");
-  const distPath = `aidlc-source/dist/kiro/.kiro/agents/${agentFile}`;
-  const corePath = `aidlc-source/core/agents/${agentFile}`;
-  const { data } = frontmatter(readFileSync(join(DIST_KIRO, "agents", agentFile), "utf-8"));
-  const description = data.description ?? "AI-DLC specialist agent.";
-  return `---
-name: ${name}
-description: ${yamlQuote(description)}
----
-
-# ${name} — AI-DLC exposure wrapper
-
-This Devin subagent profile exposes the canonical AI-DLC agent. It contains
-no copied implementation; the real agent definition is the single source of
-truth:
-
-- Packaged persona (operative, includes the AI-DLC knowledge preflight):
-  \`${distPath}\`
-- Harness-neutral canonical persona:
-  \`${corePath}\`
-
-## Execution contract
-
-1. Before doing any substantive work, read the packaged persona file above in
-   full and adopt its persona, responsibilities, collaboration boundaries,
-   memory focus, and key principles exactly as written. Where the project has
-   AI-DLC installed under a different harness directory, prefer that
-   project's installed copy of the same agent file.
-2. This is a bounded, single-agent invocation. Do NOT start the full
-   AI-DLC workflow and do NOT invoke other agents. The \`aidlc\` conductor
-   skill owns all inter-agent delegation.
-3. Respect existing AI-DLC governance for the request: locate the stage(s)
-   under \`aidlc-source/core/aidlc-common/stages/\` where this agent is
-   \`lead_agent\`, honour \`requires_stage\` prerequisites and required
-   \`consumes\` artifacts (name any that are missing and ask before
-   proceeding), load the protocols the stage names, and run the stage's
-   sensors. Present the stage's approval gate and HARD STOP for the person's
-   decision — never approve on their behalf. Record gate decisions through
-   the engine when it is installed (see \`skills/workflow-audit/SKILL.md\`),
-   otherwise report the gate outcome in your final message.
-4. Write artifacts only inside the target project, at the paths the stage
-   file defines — never inside this plugin or \`aidlc-source/\`.
-5. \`aidlc-source/\` is read-only reference material. If a referenced file is
-   missing, report its exact expected path instead of guessing.
-`;
-}
+// agents/ holds the packaged AI-DLC agent definitions VERBATIM — the real
+// agent data Devin displays and runs, copied unchanged from the Kiro
+// projection (canonical source: aidlc-source/core/agents/).
 
 // ---------------------------------------------------------------------------
 // skills/ wrappers — one per packaged AI-DLC skill (stage, scope, utility)
@@ -254,7 +207,12 @@ function desiredFiles(): Map<string, string> {
     console.error(`no packaged agents found under ${DIST_KIRO}/agents`);
     process.exit(1);
   }
-  for (const f of agentFiles) files.set(`agents/${f}`, agentWrapper(f));
+  for (const f of agentFiles) {
+    files.set(
+      `agents/${f}`,
+      readFileSync(join(DIST_KIRO, "agents", f), "utf-8"),
+    );
+  }
 
   const skillDirs = readdirSync(DIST_SKILLS, { withFileTypes: true })
     .filter((d) => d.isDirectory())
@@ -315,7 +273,7 @@ function main(): void {
     return;
   }
 
-  // agents/ holds only generated wrappers; config/ only the routing map.
+  // agents/ holds only generated verbatim copies; config/ only the routing map.
   for (const dir of ["agents", "config"]) {
     const abs = join(ROOT, dir);
     if (existsSync(abs)) rmSync(abs, { recursive: true, force: true });
@@ -333,7 +291,7 @@ function main(): void {
   const agentCount = [...desired.keys()].filter((k) => k.startsWith("agents/")).length;
   const skillCount = [...desired.keys()].filter((k) => k.startsWith("skills/")).length;
   console.log(
-    `generated ${count} file(s) (${agentCount} agent wrappers, ` +
+    `generated ${count} file(s) (${agentCount} agent definitions, ` +
       `${skillCount} skill wrappers, routing-map.yaml); removed ${stale.length} stale`,
   );
 }
