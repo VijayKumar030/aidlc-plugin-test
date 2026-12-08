@@ -73,8 +73,9 @@ upstream directly (any supported harness) — the conductor detects
 
 1. Update `aidlc-source/` to the new upstream commit (re-vendor or apply the
    upstream diff). Never hand-edit files inside it.
-2. If the Kiro projection changed, regenerate it:
-   `bun aidlc-source/scripts/package.ts kiro`
+2. If the Kiro projection changed, regenerate it in a fresh upstream clone
+   (`bun scripts/package.ts kiro`) and copy `dist/kiro/` back into
+   `aidlc-source/dist/kiro/`. The packaging scripts are not vendored.
 3. Regenerate wrappers and the routing map:
    `bun integrations/aidlc-bridge/generate-wrappers.ts`
    (`--check` verifies wrappers are current without writing.)

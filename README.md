@@ -25,7 +25,8 @@ aidlc-plugin/
 ├── initialization|ideation|inception|construction|operation/
 │                               # phase layout mirror → pointers
 ├── integrations/aidlc-bridge/  # engine bridge docs + wrapper generator
-└── aidlc-source/               # vendored AI-DLC (read-only source of truth)
+└── aidlc-source/               # vendored AI-DLC subset (read-only source of truth):
+                                #   core/ + dist/kiro/ + AGENTS.md, LICENSE, SOURCE
 ```
 
 ## Usage in Devin
