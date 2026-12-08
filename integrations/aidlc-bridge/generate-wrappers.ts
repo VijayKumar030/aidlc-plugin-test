@@ -2,10 +2,10 @@
 // generate-wrappers.ts — regenerates the plugin's exposure wrappers from the
 // vendored AI-DLC source of truth under aidlc-source/.
 //
-// agents/ holds verbatim copies of the packaged AI-DLC agent definitions;
-// skills/ holds thin exposure wrappers that name the canonical SKILL.md they
-// expose. Re-run this script after updating aidlc-source/ (see
-// integrations/aidlc-bridge/README.md).
+// skills/ holds verbatim copies of the packaged AI-DLC skill directories —
+// the real skill data Devin displays and runs, copied unchanged from
+// aidlc-source/dist/kiro/.kiro/skills/ — plus the authored Devin-only skills
+// (conductor + operational skills) listed in AUTHORED_SKILLS.
 //
 // Usage: bun integrations/aidlc-bridge/generate-wrappers.ts [--check]
 
@@ -62,41 +62,21 @@ function yamlQuote(s: string): string {
 // aidlc-source/core/agents/ (the harness-neutral source of truth).
 
 // ---------------------------------------------------------------------------
-// skills/ wrappers — one per packaged AI-DLC skill (stage, scope, utility)
+// skills/ — verbatim copies of packaged AI-DLC skill directories. Every file
+// in the upstream skill dir is copied unchanged so Devin sees the real skill
+// content (SKILL.md plus any supporting files).
 // ---------------------------------------------------------------------------
 
-function skillWrapper(skillName: string, canonicalRel: string): string {
-  const canonicalAbs = join(ROOT, canonicalRel);
-  const { data } = frontmatter(readFileSync(canonicalAbs, "utf-8"));
-  const description =
-    data.description?.replace(/\s+/g, " ").trim() ??
-    `Run the AI-DLC ${skillName} capability.`;
-  return `---
-name: ${skillName}
-description: ${yamlQuote(description)}
----
-
-# ${skillName} — AI-DLC skill exposure wrapper
-
-This skill exposes the canonical AI-DLC skill without copying it. The real
-skill definition is the single source of truth:
-
-\`${canonicalRel}\`
-
-## Execution contract
-
-1. Read the canonical \`SKILL.md\` above in full and follow it exactly. It is
-   the authoritative procedure; this wrapper adds nothing and changes
-   nothing.
-2. The canonical skill's \`{{INVOKE}}\`-style engine paths assume AI-DLC is
-   installed in the target project. Before running engine commands, locate the
-   installed harness directory (\`.kiro\`, \`.aidlc\`, \`.claude\`, \`.codex\` or
-   \`.cursor\` containing \`tools/aidlc.ts\`) and substitute that directory for
-   the harness path the canonical skill uses. If no install exists, follow
-   \`integrations/aidlc-bridge/README.md\` to install the vendored
-   \`aidlc-source/dist/kiro\` projection into the project first.
-3. \`aidlc-source/\` is read-only. Write all outputs to the target project.
-`;
+function copyDirFiles(srcDir: string, destPrefix: string, out: Map<string, string>): void {
+  for (const entry of readdirSync(srcDir, { withFileTypes: true })) {
+    const src = join(srcDir, entry.name);
+    const rel = `${destPrefix}/${entry.name}`;
+    if (entry.isDirectory()) {
+      copyDirFiles(src, rel, out);
+    } else if (entry.isFile()) {
+      out.set(rel, readFileSync(src, "utf-8"));
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -189,7 +169,6 @@ ${stageSlugList()}
 // Run
 // ---------------------------------------------------------------------------
 
-const GENERATED_SKILL_MARK = "AI-DLC skill exposure wrapper";
 const AUTHORED_SKILLS = new Set([
   "aidlc",
   "aidlc-conductor",
@@ -218,33 +197,33 @@ function desiredFiles(): Map<string, string> {
     .filter((n) => !AUTHORED_SKILLS.has(n))
     .sort();
   for (const name of skillDirs) {
-    const canonicalRel = `aidlc-source/dist/kiro/.kiro/skills/${name}/SKILL.md`;
-    if (!existsSync(join(ROOT, canonicalRel))) {
-      console.error(`missing canonical skill: ${canonicalRel}`);
+    const srcDir = join(DIST_SKILLS, name);
+    if (!existsSync(join(srcDir, "SKILL.md"))) {
+      console.error(`missing canonical skill: ${srcDir}/SKILL.md`);
       process.exit(1);
     }
-    files.set(`skills/${name}/SKILL.md`, skillWrapper(name, canonicalRel));
+    copyDirFiles(srcDir, `skills/${name}`, files);
   }
 
   files.set("config/routing-map.yaml", routingMap());
   return files;
 }
 
-// Generated skill wrappers are the only files this tool may delete inside
-// skills/: an existing wrapper whose skill disappeared upstream is stale.
-// Authored skills (AUTHORED_SKILLS) are never touched.
+// Generated skills are verbatim copies, so they carry no marker. Every
+// skills/ directory that is neither authored (AUTHORED_SKILLS) nor in the
+// desired set is stale and removed wholesale.
 function staleGeneratedSkills(desired: Map<string, string>): string[] {
   const skillsDir = join(ROOT, "skills");
   if (!existsSync(skillsDir)) return [];
+  const desiredNames = new Set(
+    [...desired.keys()]
+      .filter((k) => k.startsWith("skills/"))
+      .map((k) => k.split("/")[1]),
+  );
   const stale: string[] = [];
   for (const entry of readdirSync(skillsDir, { withFileTypes: true })) {
     if (!entry.isDirectory() || AUTHORED_SKILLS.has(entry.name)) continue;
-    const skillFile = join(skillsDir, entry.name, "SKILL.md");
-    const rel = `skills/${entry.name}/SKILL.md`;
-    if (!existsSync(skillFile)) continue;
-    const content = readFileSync(skillFile, "utf-8");
-    if (!content.includes(GENERATED_SKILL_MARK)) continue;
-    if (!desired.has(rel)) stale.push(rel);
+    if (!desiredNames.has(entry.name)) stale.push(`skills/${entry.name}`);
   }
   return stale;
 }
@@ -276,7 +255,9 @@ function main(): void {
     const abs = join(ROOT, dir);
     if (existsSync(abs)) rmSync(abs, { recursive: true, force: true });
   }
-  for (const rel of stale) rmSync(join(ROOT, rel), { force: true });
+  for (const rel of stale) {
+    rmSync(join(ROOT, rel), { recursive: true, force: true });
+  }
 
   let count = 0;
   for (const [rel, content] of desired) {
@@ -287,7 +268,11 @@ function main(): void {
     count++;
   }
   const agentCount = [...desired.keys()].filter((k) => k.startsWith("agents/")).length;
-  const skillCount = [...desired.keys()].filter((k) => k.startsWith("skills/")).length;
+  const skillCount = new Set(
+    [...desired.keys()]
+      .filter((k) => k.startsWith("skills/"))
+      .map((k) => k.split("/")[1]),
+  ).size;
   console.log(
     `generated ${count} file(s) (${agentCount} agent definitions, ` +
       `${skillCount} skill wrappers, routing-map.yaml); removed ${stale.length} stale`,

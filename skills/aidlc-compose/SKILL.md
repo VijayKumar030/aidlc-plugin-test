@@ -1,25 +1,33 @@
 ---
 name: aidlc-compose
-description: "Compose a tailored AI-DLC workflow plan - the adaptive composer reads your task (or a scan report), proposes the EXECUTE/SKIP stage grid that fits, and after your approval authors it as a scope and runs it. A typeable shortcut for `/aidlc compose`; the same one door, forced to the full composer even when a stock scope would match."
+generated-by: aidlc-runner-gen
+description: >
+  Compose a tailored AI-DLC workflow plan - the adaptive composer reads your
+  task (or a scan report), proposes the EXECUTE/SKIP stage grid that fits,
+  and after your approval authors it as a scope and runs it. A typeable
+  shortcut for `/aidlc compose`; the same one door, forced to the full
+  composer even when a stock scope would match.
+argument-hint: "[description | --report <path> | --new-scope]"
+user-invocable: true
 ---
 
-# aidlc-compose — AI-DLC skill exposure wrapper
+# AI-DLC - compose a workflow plan
 
-This skill exposes the canonical AI-DLC skill without copying it. The real
-skill definition is the single source of truth:
+Force the adaptive composer on a task. This is packaging over
+`/aidlc compose ...` - it does not add a second entry point; the engine
+recognizes the compose request and names the composer dispatch, and the
+conductor runs the same forwarding loop as `/aidlc`.
 
-`aidlc-source/dist/kiro/.kiro/skills/aidlc-compose/SKILL.md`
+## Steps
 
-## Execution contract
+1. Forward the user's `$ARGUMENTS` into the engine with the leading
+   `compose` verb (pass `--report <path>` / `--new-scope` through as-is):
 
-1. Read the canonical `SKILL.md` above in full and follow it exactly. It is
-   the authoritative procedure; this wrapper adds nothing and changes
-   nothing.
-2. The canonical skill's `{{INVOKE}}`-style engine paths assume AI-DLC is
-   installed in the target project. Before running engine commands, locate the
-   installed harness directory (`.kiro`, `.aidlc`, `.claude`, `.codex` or
-   `.cursor` containing `tools/aidlc.ts`) and substitute that directory for
-   the harness path the canonical skill uses. If no install exists, follow
-   `integrations/aidlc-bridge/README.md` to install the vendored
-   `aidlc-source/dist/kiro` projection into the project first.
-3. `aidlc-source/` is read-only. Write all outputs to the target project.
+   ```bash
+   bun .kiro/tools/aidlc-orchestrate.ts next compose $ARGUMENTS
+   ```
+
+2. Act on the directive exactly as the `aidlc` skill's forwarding loop
+   describes (the composer-dispatch print names the composer agent; render
+   its proposal and hold the approve/edit/reject gate). From here the flow IS
+   the `/aidlc` flow - continue its loop until the directive says stop.

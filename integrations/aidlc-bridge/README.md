@@ -44,8 +44,8 @@ User request
 - **Skills** (`skills/`): `aidlc` is the Devin conductor; `aidlc-conductor`
   aliases it; `agent-discovery`, `workflow-status`, `workflow-recovery`,
   `workflow-audit` are thin operational skills over canonical engine
-  commands; every other directory is a generated wrapper pointing at the
-  canonical packaged `SKILL.md` under `aidlc-source/dist/kiro/.kiro/skills/`.
+  commands; every other directory is a verbatim copy of the packaged skill
+  under `aidlc-source/dist/kiro/.kiro/skills/`.
 - **Engine**: workflow state, stage graph, gates, sensors, audit, and
   artifacts are owned by `aidlc.ts engine` inside the *target project* —
   the plugin ships no second workflow engine.

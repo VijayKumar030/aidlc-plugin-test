@@ -14,9 +14,9 @@ methodology of its own:
   modified or paraphrased.
 - `skills/` — the Devin conductor (`aidlc`), operational skills
   (`agent-discovery`, `workflow-status`, `workflow-recovery`,
-  `workflow-audit`), and one exposure wrapper per packaged AI-DLC skill
-  (stage, scope, and utility skills). Wrappers point at the canonical
-  `SKILL.md` under `aidlc-source/dist/kiro/.kiro/skills/`.
+  `workflow-audit`), and verbatim copies of every packaged AI-DLC skill
+  (stage, scope, and utility skills) from
+  `aidlc-source/dist/kiro/.kiro/skills/`.
 - `aidlc-source/` — vendored AI-DLC source, read-only. `core/` is the
   harness-neutral source of truth; `dist/kiro/` is the generated Kiro
   projection kept as the runnable engine reference (regenerate by
@@ -37,10 +37,12 @@ methodology of its own:
    verbatim copies of the packaged agent definitions; everything else
    exposes and routes to the canonical assets.
 3. **Copy discipline.** Files under `agents/` are byte-identical copies of
-   `aidlc-source/core/agents/` — never hand-edit them; regenerate
-   with `integrations/aidlc-bridge/generate-wrappers.ts`. Generated files
-   under `skills/` are exposure wrappers that name the canonical file and
-   defer to it.
+   `aidlc-source/core/agents/`, and generated `skills/` directories are
+   byte-identical copies of `aidlc-source/dist/kiro/.kiro/skills/` — never
+   hand-edit them; regenerate with
+   `integrations/aidlc-bridge/generate-wrappers.ts`. Only the six authored
+   skills (`aidlc`, `aidlc-conductor`, `agent-discovery`, `workflow-status`,
+   `workflow-recovery`, `workflow-audit`) are plugin-native.
 
 ## Routing
 

@@ -1,25 +1,61 @@
 ---
 name: aidlc-performance-validation
-description: "Run the AI-DLC `performance-validation` stage (operation phase) in isolation, without advancing the main workflow. Packages `/aidlc --stage performance-validation --single`: the engine emits one run-stage directive for performance-validation and its gate, the conductor runs it, then the single-stage run commits a synthetic-id pair and stops. The main workflow's Current Stage is never touched."
+generated-by: aidlc-runner-gen
+description: >
+  Run the AI-DLC `performance-validation` stage (operation phase) in isolation, without
+  advancing the main workflow. Packages `/aidlc --stage performance-validation --single`:
+  the engine emits one run-stage directive for performance-validation and its gate, the
+  conductor runs it, then the single-stage run commits a synthetic-id pair and
+  stops. The main workflow's Current Stage is never touched.
+argument-hint: ""
+user-invocable: true
 ---
 
-# aidlc-performance-validation — AI-DLC skill exposure wrapper
+# AI-DLC Stage Runner - performance-validation
 
-This skill exposes the canonical AI-DLC skill without copying it. The real
-skill definition is the single source of truth:
+Run the `performance-validation` stage on its own. This is opt-in packaging over
+`/aidlc --stage performance-validation --single`; the same stage is always reachable via
+that flag without this skill.
 
-`aidlc-source/dist/kiro/.kiro/skills/aidlc-performance-validation/SKILL.md`
+## Steps
 
-## Execution contract
+1. Ask the engine for the single-stage directive:
 
-1. Read the canonical `SKILL.md` above in full and follow it exactly. It is
-   the authoritative procedure; this wrapper adds nothing and changes
-   nothing.
-2. The canonical skill's `{{INVOKE}}`-style engine paths assume AI-DLC is
-   installed in the target project. Before running engine commands, locate the
-   installed harness directory (`.kiro`, `.aidlc`, `.claude`, `.codex` or
-   `.cursor` containing `tools/aidlc.ts`) and substitute that directory for
-   the harness path the canonical skill uses. If no install exists, follow
-   `integrations/aidlc-bridge/README.md` to install the vendored
-   `aidlc-source/dist/kiro` projection into the project first.
-3. `aidlc-source/` is read-only. Write all outputs to the target project.
+   ```bash
+   bun .kiro/tools/aidlc-orchestrate.ts next --stage performance-validation --single
+   ```
+
+   The engine emits one `run-stage` directive for `performance-validation` (carrying the
+   lead agent and its persona, the resolved consumes/produces paths, the rules
+   and sensors in context, and the conductor persona on the workflow's first
+   run-stage). When the
+   stage's rules do not fit beside it (most stages on GitHub Copilot, and any
+   stage whose memory files have grown large), `load-steering` parts come
+   first instead. For each part, apply `directive.rules_content` in array
+   order and keep it as this stage's rules, and adopt `conductor_persona` when
+   the part carries it. Then run
+   `bun .kiro/tools/aidlc-orchestrate.ts continue <directive.receipt>` (the
+   receipt is the 8-character string printed at the top of the directive; copy
+   it, never rebuild it) and act on the directive that comes back. Do not call
+   `report` for a part or tell the user about it. Repeat until the
+   `run-stage` arrives, show its `stage_validity` and `change_notices`
+   once, and run the stage exactly as it describes; do not load the conductor
+   persona by hand, the engine delivers it.
+
+2. Before acting on the directive, read
+   `.kiro/aidlc-common/protocols/stage-protocol.md`. Then read every
+   `.kiro/aidlc-common/protocols/stage-protocol-<module>.md` named by
+   `directive.protocol_modules`. Load every listed module before reading the
+   stage body or running its topology; skip only a module already loaded earlier
+   in this session.
+
+3. When the stage's work is done, commit the single-stage record:
+
+   ```bash
+   bun .kiro/tools/aidlc-orchestrate.ts report --single --stage performance-validation --result completed
+   ```
+
+   This records a STAGE_STARTED / STAGE_COMPLETED pair under a synthetic workflow
+   id and stops. It NEVER writes the main workflow's `Current Stage` - a
+   single-stage run is isolated by design (the tool refuses to advance the main
+   workflow).
